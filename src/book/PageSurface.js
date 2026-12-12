@@ -102,11 +102,12 @@ export class PageSurface {
     return { x, y, localX: local.x, localY: local.y, surface: this, inside: true, ...extra };
   }
 
-  pointerDown(x, y) {
+  // `extra` is merged into the event: the pointer's id and modifier keys.
+  pointerDown(x, y, extra) {
     this.downX = x;
     this.downY = y;
     for (let el = this.pick(x, y); el; el = el.parent) {
-      if (el.onPointerDown(this.event(el, x, y))) {
+      if (el.onPointerDown(this.event(el, x, y, extra))) {
         this.captured = el;
         return true;
       }
@@ -115,7 +116,7 @@ export class PageSurface {
   }
 
   /** Returns 'yield' when the widget gives the gesture up to the page. */
-  pointerMove(x, y, inside = true) {
+  pointerMove(x, y, inside = true, extra) {
     const el = this.captured;
     if (!el) return null;
     if (el.yieldsToScroll) {
@@ -131,18 +132,32 @@ export class PageSurface {
         }
       }
     }
-    if (el.onPointerMove(this.event(el, x, y, { inside })) === 'yield') {
+    if (el.onPointerMove(this.event(el, x, y, { inside, ...extra })) === 'yield') {
       this.pointerCancel();
       return 'yield';
     }
     return null;
   }
 
-  pointerUp(x, y, inside = true) {
+  pointerUp(x, y, inside = true, extra) {
     const el = this.captured;
     if (!el) return;
     this.captured = null;
-    el.onPointerUp(this.event(el, x, y, { inside }));
+    el.onPointerUp(this.event(el, x, y, { inside, ...extra }));
+  }
+
+  /** A further finger lands while a multi-touch widget holds the gesture. */
+  fingerDown(x, y, extra) {
+    const el = this.captured;
+    if (!el || !el.multiTouch) return false;
+    el.onPointerDown(this.event(el, x, y, extra));
+    return true;
+  }
+
+  /** One of several fingers lifts; the widget keeps the gesture. */
+  fingerUp(x, y, extra) {
+    const el = this.captured;
+    if (el) el.onPointerUp(this.event(el, x, y, extra));
   }
 
   pointerCancel() {
@@ -172,6 +187,11 @@ export class PageSurface {
       if (el.onWheel(this.event(el, x, y, { deltaY }))) return true;
     }
     return false;
+  }
+
+  /** Offer a key to the content. True when something took it. */
+  keyDown(event) {
+    return this.root.keyTree(event);
   }
 
   dispose() {

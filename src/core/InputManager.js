@@ -11,11 +11,17 @@
 //
 // The cover comes before all of that: a shut book opens when it is clicked,
 // and on the first spread a click on the inside of the front cover shuts it.
+//
+// A widget that asks for multi-touch also gets the fingers that land after
+// the first, for pinching. Keys go to the pages in view before the book.
 
 import { Raycaster, Vector2 } from 'three';
 import { PAGE_WIDTH as W, PAGE_HEIGHT as H, CANVAS_WIDTH, CANVAS_HEIGHT, GRAB_ZONE } from '../book/config.js';
 
 const PENDING_TRAVEL = 8; // CSS pixels before bare paper becomes a page drag
+
+/** What a widget may want to know about the DOM event behind a gesture. */
+const details = (event) => ({ pointerId: event.pointerId, shiftKey: event.shiftKey });
 
 export class InputManager {
   constructor({ domElement, camera, book, controller }) {
@@ -29,6 +35,7 @@ export class InputManager {
 
     this.mode = null; // null | 'ui' | 'page' | 'pending'
     this.pointerId = null;
+    this.fingers = new Map(); // further pointers of a multi-touch UI gesture
     this.surface = null; // surface holding a UI gesture
     this.hoverSurface = null;
     this.pending = null;
@@ -88,6 +95,7 @@ export class InputManager {
   }
 
   onPointerDown(event) {
+    if (this.mode === 'ui' && event.pointerId !== this.pointerId) return this.fingerDown(event);
     if (this.mode || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const hit = this.controller.isOpen ? this.pick(event) : null;
 
@@ -105,7 +113,7 @@ export class InputManager {
     const grabbable = this.controller.canGrab(hit.page);
     const edge = hit.inGrabZone && grabbable;
 
-    if (element && (element.grabPriority || !edge) && hit.surface.pointerDown(hit.x, hit.y)) {
+    if (element && (element.grabPriority || !edge) && hit.surface.pointerDown(hit.x, hit.y, details(event))) {
       this.mode = 'ui';
       this.surface = hit.surface;
       this.lastX = hit.x;
@@ -129,7 +137,10 @@ export class InputManager {
   }
 
   onPointerMove(event) {
-    if (this.mode && event.pointerId !== this.pointerId) return;
+    if (this.mode && event.pointerId !== this.pointerId) {
+      if (this.fingers.has(event.pointerId)) this.fingerMove(event);
+      return;
+    }
     if (this.mode === 'cover') return;
 
     if (this.mode === 'page') {
@@ -161,9 +172,9 @@ export class InputManager {
       if (hit && hit.surface === this.surface) {
         this.lastX = hit.x;
         this.lastY = hit.y;
-        if (this.surface.pointerMove(hit.x, hit.y, true) === 'yield') this.handOver();
+        if (this.surface.pointerMove(hit.x, hit.y, true, details(event)) === 'yield') this.handOver();
       } else {
-        this.surface.pointerMove(this.lastX, this.lastY, false);
+        this.surface.pointerMove(this.lastX, this.lastY, false, details(event));
       }
       return;
     }
@@ -190,6 +201,7 @@ export class InputManager {
   }
 
   onPointerUp(event) {
+    if (this.fingers.has(event.pointerId)) return this.fingerUp(event);
     if (!this.mode || event.pointerId !== this.pointerId) return;
     if (this.mode === 'cover') {
       // Released on the cover: open the book, or shut it.
@@ -203,15 +215,26 @@ export class InputManager {
     if (this.mode === 'page') {
       this.controller.endDrag();
     } else if (this.mode === 'ui') {
+      if (this.fingers.size > 0) {
+        // The first finger left; the gesture carries on with another.
+        this.surface.fingerUp(this.lastX, this.lastY, details(event));
+        const [id, last] = this.fingers.entries().next().value;
+        this.fingers.delete(id);
+        this.pointerId = id;
+        this.lastX = last.x;
+        this.lastY = last.y;
+        return;
+      }
       const hit = this.pick(event);
-      if (hit && hit.surface === this.surface) this.surface.pointerUp(hit.x, hit.y, true);
-      else this.surface.pointerUp(this.lastX, this.lastY, false);
+      if (hit && hit.surface === this.surface) this.surface.pointerUp(hit.x, hit.y, true, details(event));
+      else this.surface.pointerUp(this.lastX, this.lastY, false, details(event));
     }
     this.release();
     this.updateCursor(this.controller.isOpen ? this.pick(event) : null);
   }
 
   onPointerCancel(event) {
+    if (this.fingers.has(event.pointerId)) return this.fingerUp(event);
     if (!this.mode || event.pointerId !== this.pointerId) return;
     if (this.mode === 'page') this.controller.endDrag(true);
     else if (this.mode === 'ui') this.surface.pointerCancel();
@@ -235,6 +258,10 @@ export class InputManager {
   onKeyDown(event) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const c = this.controller;
+    if (c.isOpen && this.contentKey(event)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === 'ArrowRight' || event.key === 'PageDown') c.turnNext();
     else if (event.key === 'ArrowLeft' || event.key === 'PageUp') c.turnPrev();
     else if ((event.key === 'Enter' || event.key === ' ') && !c.isOpen) c.openBook();
@@ -243,6 +270,41 @@ export class InputManager {
     else if (event.key === 'End') c.goToSpread(this.book.pages.length);
     else return;
     event.preventDefault();
+  }
+
+  /** Offer a key to the content of the pages in view. True when one took it. */
+  contentKey(event) {
+    for (const page of this.book.pages) {
+      if (!page.group.visible) continue;
+      for (const surface of [page.front, page.back]) {
+        if (surface.visible && surface.keyDown(event)) return true;
+      }
+    }
+    return false;
+  }
+
+  // ---- further fingers on a multi-touch widget ----
+
+  fingerDown(event) {
+    const hit = this.pick(event);
+    if (!hit || hit.surface !== this.surface) return;
+    if (!this.surface.fingerDown(hit.x, hit.y, details(event))) return;
+    this.fingers.set(event.pointerId, { x: hit.x, y: hit.y });
+    this.dom.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  fingerMove(event) {
+    const hit = this.pick(event);
+    if (!hit || hit.surface !== this.surface) return;
+    this.fingers.set(event.pointerId, { x: hit.x, y: hit.y });
+    this.surface.pointerMove(hit.x, hit.y, true, details(event));
+  }
+
+  fingerUp(event) {
+    const last = this.fingers.get(event.pointerId);
+    this.fingers.delete(event.pointerId);
+    if (this.surface) this.surface.fingerUp(last.x, last.y, details(event));
   }
 
   /** A widget gave its gesture up: turn the page with it, if it can turn. */
@@ -269,8 +331,10 @@ export class InputManager {
   }
 
   release() {
-    if (this.pointerId != null && this.dom.hasPointerCapture(this.pointerId)) {
-      this.dom.releasePointerCapture(this.pointerId);
+    const ids = [this.pointerId, ...this.fingers.keys()];
+    this.fingers.clear();
+    for (const id of ids) {
+      if (id != null && this.dom.hasPointerCapture(id)) this.dom.releasePointerCapture(id);
     }
     this.mode = null;
     this.pointerId = null;

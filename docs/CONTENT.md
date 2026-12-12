@@ -119,6 +119,7 @@ Every text helper takes a second argument that overrides its defaults, for examp
 | `Divider` | `ornament`, `color`, `height` |
 | `ScrollContainer` | `x`, `y`, `width`, `height`, `gap`, `padding` |
 | `VinylGallery` | `records`, `onSelect`, `width` |
+| `PoemHeart` | `poem`, `width`, `height`, `cell`, `dark` |
 
 Notes on each:
 
@@ -127,9 +128,32 @@ Notes on each:
 - **Button** sizes itself to its label unless you pass a `width`. The `row` variant is the contents-list style: label on the left, `detail` on the right, dotted line between.
 - **Container** with `layout: 'row'` places children side by side. Give those children explicit widths if they should wrap.
 - **ScrollContainer** needs an explicit position and size. Add children to its `.content`, not to the container itself. It only scrolls when the content is taller than its height.
+- **PoemHeart** is the beating anatomical heart set in the letters of a poem. It needs a `width` and a `height`; `buildHeart` in `HeartPage.js` gives it the whole page. `cell` is the height of one letter in canvas pixels (16). `dark: true` makes it white letters on a black plate, as the heart page uses; without it the heart prints in ink on the paper. See the next section.
 - All elements also take `x`, `y` and `visible`. Position only matters outside a layout; a column or row sets it for you.
 
 Colours and fonts are in `src/ui/theme.js` (`COLORS`, `FONTS`).
+
+### The heart page
+
+`buildHeart(root)` in `HeartPage.js` fills a page with one `PoemHeart`. The poem is the `POEM` constant in that file; it repeats to fill the shape and reflows as the heart beats and turns.
+
+The page is black with white letters. Two lines make it so: `dark: true` in `buildHeart`, and `s1.setUnlit('front')` in `index.js`, which stops the room's light from falling on that side so the black stays black. Remove both to print the heart in ink on ordinary paper, and move the `setUnlit` line along with the page if you move it.
+
+The picture is drawn by a WebGPU pipeline in `src/heart/`, ten times a second, and only while its page is in view. In a browser without WebGPU the page prints a short note instead.
+
+| To | Do this |
+|---|---|
+| Rotate | Drag, or Shift + arrow keys |
+| Move | Shift-drag, or drag with two fingers |
+| Zoom | Scroll, pinch, or `+` and `-` |
+| Reset the view | Double-click or double-tap, or `0` |
+| Pause the beat | Space |
+
+The outer tenth of the page still turns the sheet, and the plain arrow keys still turn pages.
+
+The tempo and frame rate are at the top of `src/ui/PoemHeart.js`, the shape of a beat is in `src/heart/heartbeat.js`, and the starting size is `DEFAULT_ZOOM`.
+
+The model is BodyParts3D, © The Database Center for Life Science, CC BY 4.0. The licence asks for that credit wherever the heart is shown; the details are in `src/assets/models/ATTRIBUTION.md`.
 
 ### Changing things after the page is built
 

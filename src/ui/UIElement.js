@@ -20,6 +20,9 @@ export class UIElement {
     this.grabPriority = false;
     // Give the gesture to an enclosing scroll area when dragged vertically.
     this.yieldsToScroll = false;
+    // Also receive further fingers that land while it holds a gesture. Each
+    // pointer event then carries the `pointerId` it belongs to.
+    this.multiTouch = false;
     this.clip = options.clip ?? false;
 
     this.parent = null;
@@ -143,4 +146,13 @@ export class UIElement {
   onHoverMove(e) {}
   onHoverEnd() {}
   onWheel(e) { return false; }
+  /** A key pressed while the page is in view. `e` is the DOM event. */
+  onKeyDown(e) { return false; }
+
+  /** Offer a key to this element and everything in it. True when taken. */
+  keyTree(e) {
+    if (!this.visible) return false;
+    for (const child of this.children) if (child.keyTree(e)) return true;
+    return this.onKeyDown(e);
+  }
 }

@@ -9,17 +9,20 @@ import { buildAboutLeft, buildAboutRight } from './AboutPage.js';
 import { buildProjectsLeft, buildProjectsRight } from './ProjectsPage.js';
 import { buildVinyl } from './VinylPage.js';
 import { buildContact, buildColophon, buildEnd } from './ContactPage.js';
+import {buildJEntryLeft as buildJ1, buildJEntryRight as buildJ2, buildJEntryLeft1 as buildJ3} from './JournalEntry1.js'
+import { buildHeart } from './HeartPage.js';
 
-export const SHEET_COUNT = 5;
+export const SHEET_COUNT = 6;
 
 /** Stamped on the front cover. */
 export const COVER = { title: SITE.name, subtitle: SITE.volume.split('·').pop().trim() };
 
 /** Fill every page surface. `nav` turns pages from code (BookController). */
 export function buildContent(book, nav) {
-  const [s0, s1, s2, s3, s4] = book.pages;
+  const [s0, s1, s2, s3, s4, s5] = book.pages;
   document.title = SITE.name;
 
+  /*
   buildHome(s0.front.root, nav);
   buildAboutLeft(s0.back.root);
   buildAboutRight(s1.front.root);
@@ -29,8 +32,19 @@ export function buildContent(book, nav) {
   buildContact(s3.back.root);
   buildColophon(s4.front.root, nav);
   buildEnd(s4.back.root, nav);
+  buildJ1(s5.front.root);
+  buildJ2(s5.back.root);
+  */
+  buildJ1(s0.front.root);
+  buildJ2(s0.back.root);
+  buildHeart(s1.front.root); // spread 1, right
+  buildJ3(s1.back.root);
+
+
 
   // The title page and the last page carry no folio.
   s0.front.pageNumber = null;
+  s1.front.pageNumber = null; // the heart plate
+  s1.setUnlit('front'); // black stays black: the room's light does not fall on it
   s4.back.pageNumber = null;
 }

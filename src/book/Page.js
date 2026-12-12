@@ -95,6 +95,21 @@ export class Page {
     return this.t === 0 || this.t === 1;
   }
 
+  /**
+   * Show one side ('front' or 'back') exactly as its canvas is drawn,
+   * untouched by the room's light, so a black page stays black. The canvas
+   * becomes the side's own glow, over a black metal that reflects nothing.
+   */
+  setUnlit(side) {
+    const material = (side === 'back' ? this.backMesh : this.frontMesh).material;
+    material.emissiveMap = material.map;
+    material.emissive.set(0xffffff);
+    material.map = null;
+    material.color.set(0x000000);
+    material.metalness = 1;
+    material.needsUpdate = true;
+  }
+
   /** Rebuild the vertices if the pose changed. Returns true when it did. */
   updateGeometry() {
     const a = this.applied;
