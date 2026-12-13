@@ -47,6 +47,7 @@ export function buildContent(book, nav) {
   buildJ4(s2.back.root);
   buildJ5(s3.front.root);
   buildHow(s3.back.root);
+  buildHow(s4.front.root);
 
 
 

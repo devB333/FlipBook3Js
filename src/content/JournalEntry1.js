@@ -152,14 +152,16 @@ export function buildHowPage (root)
 {
   const col = column(root)
   
-  for (let i = 0; i < 20; i++)
+  for (let i = 0; i < 7; i++)
   {
-    const scroll = new ScrollContainer({ x: MARGIN_X, y: top, width: CONTENT_WIDTH, height: 50, gap: 34, padding: 8, layout: 'column'});
+    const scroll = new ScrollContainer({ x: MARGIN_X, y: top, width:  (Math.random() * (CONTENT_WIDTH-250) + 250), height: 150, gap: 30, padding: 2, layout: 'column', marginLeft: (Math.random() * 350 - 100) + 100, marginRight: (Math.random() * 100) + 50});
+    let strAdd = "?"
     for(let i = 0; i < 20; i++)
     {
-      let strAdd = "?"
-      scroll.content.add(new Text({text: "How did I get here" + strAdd, align: "center"}))
+      
+      scroll.content.add(new Text({text: "How did I get here How did I get here How did I get here How did I get here How did I get here How did I get here How did I get here How did I get here How did I get here" + strAdd, align: "center", size: (Math.random() * 20) + 20}))
       strAdd += "?";
     }
+    col.add(scroll);
   }
 }
