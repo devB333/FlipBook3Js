@@ -10,7 +10,9 @@ import { buildProjectsLeft, buildProjectsRight } from './ProjectsPage.js';
 import { buildVinyl } from './VinylPage.js';
 import { buildContact, buildColophon, buildEnd } from './ContactPage.js';
 import {buildJEntryLeft as buildJ1, buildJEntryRight as buildJ2, buildJEntryLeft1 as buildJ3,
-  buildJEntryRight1 as buildJEntryRight1, buildJEntryLeft2 as buildJ4
+  buildJEntryRight1 as buildJEntryRight1, buildJEntryLeft2 as buildJ4,
+  buildJEntryRight3 as buildJ5,
+  buildHowPage as buildHow
 } from './JournalEntry1.js'
 import { buildHeart } from './HeartPage.js';
 
@@ -43,6 +45,9 @@ export function buildContent(book, nav) {
   buildJ3(s1.back.root);
   buildJEntryRight1(s2.front.root);
   buildJ4(s2.back.root);
+  buildJ5(s3.front.root);
+  buildHow(s3.back.root);
+
 
 
 
