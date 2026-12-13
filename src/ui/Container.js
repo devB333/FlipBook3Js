@@ -41,8 +41,9 @@ export class Container extends UIElement {
           child.relayout();
         }
         child.x = pad + crossOffset(this.align, inner, child.width);
+        y += child.marginTop;
         child.y = y;
-        y += child.height + this.gap;
+        y += child.height + this.gap + child.marginBottom;
       }
       if (this.autoHeight) this.height = Math.max(0, y - this.gap) + pad;
     } else {

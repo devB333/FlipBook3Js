@@ -9,7 +9,9 @@ import { buildAboutLeft, buildAboutRight } from './AboutPage.js';
 import { buildProjectsLeft, buildProjectsRight } from './ProjectsPage.js';
 import { buildVinyl } from './VinylPage.js';
 import { buildContact, buildColophon, buildEnd } from './ContactPage.js';
-import {buildJEntryLeft as buildJ1, buildJEntryRight as buildJ2, buildJEntryLeft1 as buildJ3} from './JournalEntry1.js'
+import {buildJEntryLeft as buildJ1, buildJEntryRight as buildJ2, buildJEntryLeft1 as buildJ3,
+  buildJEntryRight1 as buildJEntryRight1, buildJEntryLeft2 as buildJ4
+} from './JournalEntry1.js'
 import { buildHeart } from './HeartPage.js';
 
 export const SHEET_COUNT = 6;
@@ -39,6 +41,8 @@ export function buildContent(book, nav) {
   buildJ2(s0.back.root);
   buildHeart(s1.front.root); // spread 1, right
   buildJ3(s1.back.root);
+  buildJEntryRight1(s2.front.root);
+  buildJ4(s2.back.root);
 
 
 
