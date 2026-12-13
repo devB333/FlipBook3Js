@@ -21,6 +21,7 @@ export class Text extends UIElement {
     this.align = options.align ?? 'left';
     this.lineHeight = options.lineHeight ?? 1.45;
     this.letterSpacing = options.letterSpacing ?? 0;
+    this.underline = options.underline ?? false;
     this.lines = [];
     this.relayout();
   }
@@ -88,7 +89,22 @@ export class Text extends UIElement {
     const step = this.size * this.lineHeight;
     const first = (step - this.size) / 2 + this.size * 0.82;
     for (let i = 0; i < this.lines.length; i++) {
+      const y = first + i * step;
       ctx.fillText(this.lines[i], x, first + i * step);
+      if(this.underline)
+      {
+        const width = ctx.measureText(this.lines[i]).width;
+        const startX = this.align === 'center' ? x - width / 2
+                     : this.align === 'right' ? x - width
+                     : x;
+                     
+        ctx.beginPath();
+        ctx.moveTo(x, y + 4);
+        ctx.lineTo(x + width, y + 4);
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
     }
     ctx.textAlign = 'left';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';

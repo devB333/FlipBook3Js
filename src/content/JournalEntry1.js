@@ -88,7 +88,7 @@ export function buildJEntryLeft2(root)
       OpenAI even turned down the million dollar cash prize. But the point still stands that AI is now capable of deriving complex proofs that even humans cannot solve.    
     `),{});
   col.add(new Divider({ ornament: true }));
-  const col2 = root.add(new Container({ layout: 'column', align: 'center', x: centerImg(CONTENT_WIDTH/2), y: (CANVAS_HEIGHT - 800), width: CONTENT_WIDTH / 2}));
-  col2.add(kicker("Navier-Stokes Visual", {marginTop: 75}));
-  col2.add(new Image({ width: CONTENT_WIDTH/2, height: 700, src: navImage, fit: 'contain', marginTop: -95}));
+  const col2 = root.add(new Container({ layout: 'column', align: 'center', x: centerImg(CONTENT_WIDTH/2), y: (CANVAS_HEIGHT - 750), width: CONTENT_WIDTH / 2, gap: 0}));
+  col2.add(kicker("Navier-Stokes Visual", {marginTop: 90, marginRight: 50, underline: true}));
+  col2.add(new Image({ width: CONTENT_WIDTH/2, height: 675, src: navImage, fit: 'contain', marginTop: -105}));
 }
