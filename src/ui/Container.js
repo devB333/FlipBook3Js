@@ -30,6 +30,9 @@ export class Container extends UIElement {
     const before = this.width + ':' + this.height;
     const pad = this.padding;
 
+    
+    
+
     if (this.layout === 'column') {
       const inner = this.width - pad * 2;
       let y = pad;
@@ -40,7 +43,14 @@ export class Container extends UIElement {
           child.widthAssigned = true;
           child.relayout();
         }
-        child.x = pad + crossOffset(this.align, inner, child.width);
+        if(!(child.marginLeft === 0) || !(child.marginRight === 0))
+        {
+          child.x = pad + crossOffset(this.align, inner, child.width)
+          + child.marginLeft - child.marginRight;
+          
+        }
+        else
+          child.x = pad + crossOffset(this.align, inner, child.width);
         y += child.marginTop;
         child.y = y;
         y += child.height + this.gap + child.marginBottom;
@@ -52,9 +62,10 @@ export class Container extends UIElement {
       for (const child of this.children) if (child.visible) tallest = Math.max(tallest, child.height);
       for (const child of this.children) {
         if (!child.visible) continue;
+        x += child.marginLeft;
         child.x = x;
         child.y = pad + crossOffset(this.align, tallest, child.height);
-        x += child.width + this.gap;
+        x += child.width + this.gap + child.marginRight;
       }
       if (this.autoWidth) this.width = Math.max(0, x - this.gap) + pad;
       if (this.autoHeight) this.height = tallest + pad * 2;

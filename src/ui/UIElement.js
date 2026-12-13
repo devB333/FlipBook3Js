@@ -28,9 +28,11 @@ export class UIElement {
     this.parent = null;
     this.children = [];
     this.surface = null; // set on the root element only
-    
+
     this.marginTop = options.marginTop ?? 0;
     this.marginBottom = options.marginBottom ?? 0;
+    this.marginRight = options.marginRight ?? 0;
+    this.marginLeft = options.marginLeft ?? 0;
   }
 
   // ---- tree ----
